@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>問題亮燈台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://eufglytofxdxevuxdwzr.supabase.co">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800;125,900&family=JetBrains+Mono:wght@400;700&family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--dim:#8a8a8a;--line:#2b2b2b;--red:#ff1e1e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) radial-gradient(circle,rgba(255,30,30,.22) 1px,transparent 1.4px) 0 0/14px 14px;color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC",system-ui,sans-serif;overflow-x:clip}
+.wrap{width:100%;max-width:1272px;margin-inline:auto;padding-inline:16px}
+.tnum{font-variant-numeric:tabular-nums}
+.w{font-family:Archivo,"Noto Sans TC",sans-serif;font-stretch:125%;font-weight:900;letter-spacing:-.02em}
+.m{font-family:"JetBrains Mono",ui-monospace,monospace}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:6;height:52px;background:#000;border-bottom:1px solid var(--line)}
+.top .wrap{height:100%;display:flex;align-items:center;gap:10px}
+.brand{font-size:15px}.brand b{font-weight:900}
+.sp{flex:1}
+.ctr{display:flex;border:1px solid #fff;font-size:13px}
+.ctr span{padding:6px 10px}.ctr span+span{border-inline-start:1px solid #fff}
+.ctr .inv{background:#fff;color:#000;font-weight:700}
+</style>
+<div class="top"><div class="wrap">
+  <span class="brand w"><b>問題</b>亮燈台</span><span class="sp"></span>
+  <div class="ctr m tnum"><span>87 題</span><span class="inv" id="ctrMine">我 00</span></div>
+</div></div>
+
+<style>
+.hero{min-height:min(56vh,620px);display:grid;place-content:center;text-align:center;padding:40px 16px 32px}
+@media(max-width:600px){.hero{min-height:0;padding:44px 16px 28px}}
+.sig{font-size:14px;color:var(--red);letter-spacing:.3em}
+.big{display:block;font-variant-numeric:tabular-nums;font-size:clamp(110px,26vw,280px);line-height:.95;color:var(--red);margin:6px 0}
+.cap{font-size:14px;color:var(--red)}
+.strip{--c:clamp(11px,2.4vw,20px);display:grid;grid-template-columns:repeat(auto-fill,var(--c));justify-content:center;gap:3px;width:min(100%,900px);margin:34px auto 0}
+.strip i{width:var(--c);aspect-ratio:1;display:grid;place-items:center;font:700 10px "JetBrains Mono",monospace;font-style:normal;color:#555;border:1px solid #333;background:#000}
+.strip i.on{background:#fff;color:#000;border-color:#fff}
+.strip i.hot{background:var(--red);border-color:var(--red);color:#000}
+.lede{margin:0 auto;padding-top:10px;padding-bottom:20px;font-size:clamp(28px,5.2vw,52px);line-height:1.15}
+.lede .g1{color:#fff}.lede .g2{color:#9a9a9a}.lede .g3{color:#5a5a5a}
+.box{font:400 .62em "JetBrains Mono",monospace;padding:0 .35em;vertical-align:.12em;white-space:nowrap}
+.box.f{background:#fff;color:#000}.box.o{border:2px solid #fff;color:#fff}
+.status{margin:0 auto;padding-bottom:28px;font-size:13px;color:var(--dim)}
+</style>
+<section class="hero">
+  <span class="sig m" aria-hidden="true">● ● ○ ○ ● ○ ○</span>
+  <span class="big w" id="totLit">000</span>
+  <span class="cap m">全班總燈數</span>
+  <div class="strip" id="strip" aria-hidden="true"></div>
+</section>
+<p class="lede w wrap"><span class="g1">幫想聽的題目</span> <span class="box f">點燈</span><span class="g2">，每題最多</span> <span class="box o">5 盞</span><span class="g3">，燈多的先回答。</span></p>
+<p class="status m wrap" id="status" role="status">連線中…</p>
+
+<style>
+.bar{position:sticky;top:52px;z-index:5;background:#000;border-bottom:1px solid var(--line);border-top:1px solid var(--line);padding-block:10px}
+.bar .wrap{display:flex;gap:6px;align-items:center}
+#cats{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:900px){.bar .wrap{overflow-x:auto;scrollbar-width:none}#cats{flex-wrap:nowrap;flex:none}.chip{flex:none;white-space:nowrap}}
+.chip{min-height:44px;padding:0 12px;border:1px solid #555;background:#000;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.chip .n{font:700 11px "JetBrains Mono",monospace;padding:1px 5px;background:#222;color:#bbb}
+.chip[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+.chip[aria-pressed=true] .n{background:#000;color:#fff}
+.srt{display:flex;flex:none;margin-inline-start:auto}
+.srt .chip{font-family:"JetBrains Mono",monospace}
+</style>
+<nav class="bar"><div class="wrap">
+  <div id="cats"></div>
+  <div class="srt"><button class="chip" id="byVotes" aria-pressed="true">燈數 ↓</button><button class="chip" id="byCat" aria-pressed="false">分類</button></div>
+</div></nav>
+
+<style>
+main{padding-top:24px;padding-bottom:60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:0;border-top:1px solid var(--line);border-inline-start:1px solid var(--line)}
+h2{grid-column:1/-1;margin:0;padding:28px 18px 14px;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;background:#000;border-inline-end:1px solid var(--line);border-bottom:1px solid var(--line)}
+h2 .m{background:#fff;color:#000;padding:2px 7px;font-size:13px}
+.q{display:flex;flex-direction:column;gap:12px;padding:18px;background:#000;border-inline-end:1px solid var(--line);border-bottom:1px solid var(--line);transition:background .15s}
+.q:hover{background:#0b0b0b}
+.q.picked{box-shadow:inset 3px 0 0 var(--red)}
+.head{display:flex;align-items:baseline;gap:10px}
+.rk{font-size:13px;color:var(--dim)}
+.cat{font-size:12px;color:var(--dim)}
+.score{margin-inline-start:auto;font-variant-numeric:tabular-nums;font-size:44px;line-height:1;color:#fff}
+.q.lit .score{color:var(--red)}
+.txt{margin:0;font-size:16px;line-height:1.65}
+.foot{display:flex;align-items:center;gap:10px;margin-top:auto}
+.lab2{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.my{display:flex;margin-inline-start:auto;border:1px solid #444}
+.b{width:44px;height:44px;border:0;background:#000;display:grid;place-items:center;font:700 16px "JetBrains Mono",monospace;color:#555;transition:background .12s,color .12s}
+.b+.b{border-inline-start:1px solid #444}
+.b::after{content:"0"}
+.b.on{background:#fff;color:#000}
+.b.on::after{content:"1"}
+.b:not(:disabled):hover{color:var(--red)}
+.b:disabled{cursor:default}
+footer{padding:28px 16px 48px;margin-top:0;text-align:center;font-size:12px;color:var(--dim);border-top:1px solid var(--line)}
+</style>
+<main class="wrap"><div class="grid" id="list"></div></main>
+<footer class="m">不記名投票・頁面不顯示任何人的名字或點了哪幾題，只用這個瀏覽器的匿名編號確認每人每題最多 5 盞燈・點亮的同一格再點一次就收回</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const CATS = [
+ ["AI 與工具",[
+  "線上網站要做資料庫功能（新增、編輯、刪除），PHP 能放在 GitHub 上跑嗎？還是要另找主機？",
+  "現在值得訂閱 AI 或 agent 的付費版嗎？哪一個適合買？怎麼把每個 AI 用到最大化？",
+  "沒有程式底子的人，遇到 AI 工具當機或卡住時，需要私下補基礎程式邏輯嗎？遊戲邏輯尤其如何？",
+  "不同程式語言的差別、極限與各自適合的場合？",
+  "用 AI 做出來的東西，怎麼去除「AI 味」？",
+  "能不能示範從第一個指令到做出成品的完整流程，或提供可以跟著做的示範影片？",
+  "怎麼跟 AI 有效溝通？怎麼判斷自己是不是用錯方式？",
+  "不會寫程式，作品集網站要怎麼做得好？那些互動網站是用什麼做的？",
+  "Slack 串接一定要用 API 嗎？AI 用了約一年的初學者適合做嗎？"]],
+ ["職涯與 LinkedIn",[
+  "英文要怎麼練？外商面試口說、商務 small talk 怎麼準備？在國外工作大概需要什麼程度？",
+  "才大一大二、作品還少，LinkedIn 怎麼寫才不單薄？課堂作業可以放進專案嗎？學生經歷怎麼量化？",
+  "產學、side project 怎麼寫進個人檔案？關鍵字怎麼下才搜得到？HR 偏好看到什麼樣的頁面？",
+  "中英文頁面怎麼分開？作品要怎麼放上 LinkedIn，有推薦的格式嗎？",
+  "科技、生物、研究或程式向遊戲企劃這類「無法直接展示」的背景，LinkedIn 要怎麼呈現？",
+  "新鮮人第一份工作遇到「合法但不合理」的條件，要先求有嗎？除了海投還有什麼技巧？",
+  "已經進了很好的公司還需要跳槽嗎？什麼時候適合跳？會影響年資、退休金，或被業界封殺嗎？",
+  "談薪之前怎麼知道自己的市場價值？台灣各地設計職位的薪資去哪裡查？",
+  "外商或想去的公司有沒有職缺，要從哪裡得知？怎麼用 LinkedIn 找實習？",
+  "第一次約業界前輩 Coffee Chat，要怎麼開口比較自然？",
+  "怎麼評估自己適合做什麼？在學期間可以先加強哪些事？",
+  "插畫、繪本，或在國外做繪畫類工作的職涯與心得"]],
+ ["作品集與提案",[
+  "作品類型差很大（空間、品牌、錄像、互動、遊戲、網站、平面），每一類又都不夠多，要怎麼編排？",
+  "作品要量少質精，還是多放一些、品質參差也沒關係？作品不夠多或還沒完成，可以放進去嗎？",
+  "風格還沒確立的學生，作品集要呈現多元嘗試還是挑風格一致的？怎麼建立辨識度？",
+  "互動作品業界想看到什麼形式？沒錄好要怎麼呈現？互動式作品集在求職、推甄有優勢嗎？",
+  "程式向遊戲企劃、PM、戲劇這類非視覺作品，作品集要怎麼做？",
+  "作品裡用了 AI，到什麼比例是可以接受的？AI 協作的部分算是自己的作品嗎？",
+  "作品集要不要架成網站？老師常用什麼平台？網站版面要排得乾淨有公式嗎？",
+  "作品集用英文名字，會不會讓業主比較記不住？",
+  "老師動態作品集的配樂從哪裡來、版權怎麼處理？影片裡 logo 一直在跑，是想讓人看到什麼？",
+  "在作品集展現個性時，怎麼避免踩到學校或公司的底線？",
+  "上台很緊張怎麼緩和？品牌提報和一般報告的練習有什麼不同？老師是怎麼提升提案能力的？",
+  "介紹作品時，除了理念與過程，還能怎麼讓人看懂作品的價值？各段位表達的具體例子？",
+  "業界要的即戰力怎麼累積？理工科轉設計有什麼建議？老師何時意識到自己到了黃金段位？",
+  "不敢推銷自己，要怎麼建立自信？"]],
+ ["面試",[
+  "被問到不會、沒準備或只懂皮毛的問題，要怎麼誠實說不會，又讓對方看到潛力？",
+  "一緊張就呼吸亂、腦袋空白、不敢眼神接觸，有什麼方法？不擅長臨場應變只能先擬好劇本嗎？",
+  "還沒有業界經驗，只有課堂作業、團隊專案或私下創作，要怎麼用 STAR 講出個人能力？",
+  "做過與設計無關的正職、或從程式轉遊戲企劃，怎麼在短時間講清楚自己負責什麼？",
+  "經歷和作品很多時，有限時間內要怎麼挑重點？",
+  "「把壞的講成好的」具體是什麼意思？面試官聽得出美化會不會扣分？該做自己還是不做自己？",
+  "被資遣、空窗期長被質疑，或公司會打給前公司查核時，要怎麼應對？",
+  "反問面試官的問題要怎麼設計？問技術向和問薪資、福利的差在哪？",
+  "設計業面試要怎麼穿？需要正裝嗎？",
+  "自我介紹一定要準備英文版嗎？線上訊息回覆太客氣會不會反而不好？",
+  "團體面試怎麼凸顯自己？一群能力差不多的人裡，靠什麼被錄取？",
+  "公司面試和學校推甄面試有什麼不同？面試官怎麼判斷潛力、怎麼看作品集？",
+  "有推薦的面試工具書嗎？老師自己有表現不好的面試嗎，事後怎麼修正？"]],
+ ["創業與團隊",[
+  "學生要怎麼起步？想開工作室要先準備什麼？學生作品或畢業專題怎麼發展成有市場價值的產品？",
+  "公司登記要去哪裡、辦什麼？實際營運有哪些要注意的細節？",
+  "政府有哪些給新創的資源？申請有什麼訣竅？",
+  "約 3 人的小工作室，怎麼找穩定客源、做出區隔？沒資本、沒人脈時怎麼評估風險？",
+  "公司的發展上限，是由負責人的能力還是人脈決定？",
+  "創業初期怎麼找到合適的夥伴？團隊意見不同或資源有限時，怎麼協調？",
+  "資源有限時怎麼分配資金？實體周邊滯銷或有庫存壓力時怎麼調度、轉型？",
+  "產品要用哪些管道宣傳（KOL、新聞稿、社群、展會）？遊戲上架與初期經營怎麼做？",
+  "一個人或小團隊怎麼開始參賽？怎麼用 AI 補上美術、音效、程式？",
+  "AI 時代來臨，人對職位與公司最重要的價值是什麼？怎麼更早看出大環境的風向？",
+  "開發太久熱情消退怎麼辦？業師遇到困境時怎麼解決、怎麼決定事業方向？",
+  "設計背景的人要跨足經營管理，該培養哪些能力？業界最重視新鮮人的哪些特質？",
+  "創業或當設計師常要長時間工作，怎麼兼顧工作與健康？",
+  "Podcast 獨特性那段想再聽清楚；從個人創作者走到團隊、公司的過程"]],
+ ["MVP",[
+  "MVP 到底要交什麼？一定要是網站嗎？具體要做哪些事？",
+  "期末的 MVP 可以換題目嗎？",
+  "怎麼判斷核心功能夠不夠驗證產品概念？功能優先順序怎麼排？怎麼做使用者測試？",
+  "除了好玩，建立 MVP 還有哪些關鍵？該靠生活觀察還是數據？雛形後怎麼做市場測試？",
+  "受眾樣態要怎麼設定？學校教的受眾分析和業界做法差在哪？",
+  "小遊戲要怎麼變得更有趣、讓玩家願意回來？怎麼看遊戲化？",
+  "MVP 做出來之後，業務要怎麼開展？",
+  "能不能加入同學或助教互評的環節，看到更多同學的作品？"]],
+ ["接案",[
+  "新人沒有接案經驗，報價和工時要怎麼抓才不會虧錢？",
+  "業主臨時改需求、進度延誤或溝通不順時，怎麼兼顧品質、效率和雙方權益？",
+  "合約裡著作權、修改次數要怎麼寫才能保障自己？簽約時有哪些底線要守住？",
+  "第一個客戶從哪裡來？有哪些接案管道？從學校踏進業界的第一步是什麼？",
+  "網路接案的所得稅怎麼處理？還沒開公司前要怎麼報？「窗口」是什麼職位？",
+  "跟業主溝通有什麼技巧？客戶通常用什麼軟體溝通？",
+  "回頭看，有哪些事當初沒注意、後來才發現很重要？老師剛開始接案的經驗？",
+  "接案時沒有靈感怎麼辦？"]],
+ ["字體與美感",[
+  "中英文字體怎麼搭配才到位？遊戲或互動介面的標題、按鈕、說明文字要怎麼分？",
+  "商用或接案專案的字體版權要注意什麼？有哪些購買字體的管道？",
+  "遊戲內用的像素字體，有推薦而且好辨識的嗎？",
+  "設計品牌標準字時，怎麼和業主溝通、在創意、美感與易讀性之間取得平衡？",
+  "老師接案時怎麼考量字體？會受業主喜好影響，還是有自己一貫的做法？",
+  "配色要怎麼依品牌定位選？幾種配色都好看時怎麼判斷？",
+  "怎麼看最近流行的 Y2K 字體？「臺式簡體字」是怎麼出現的？",
+  "老師的靈感與素材庫是怎麼整理的？簡報能不能分享？",
+  "想聽動態視覺設計：發想流程、參考來源、靜態與動態思維的差別"]]
+];
+const MAX = 5;
+const Q = CATS.flatMap(([c, qs], ci) => qs.map((t, i) => ({ id: "c" + ci + "q" + i, cat: c, ci, t })));
+const IDS = new Set(Q.map(q => q.id));
+const $ = id => document.getElementById(id);
+const pad = (n, w) => String(n).padStart(w, "0");
+const clean = o => { const r = {}; for (const [k, v] of Object.entries(o || {})) { const n = Math.min(MAX, Math.max(0, Math.round(+v) || 0)); if (IDS.has(k) && n) r[k] = n; } return r; };
+let tally = {}, mine = {}, uid = null, db = null, ready = false, saving = false;
+let sortBy = "votes", filt = -1;
+
+$("cats").innerHTML = [["全部", -1], ...CATS.map(([c], i) => [c, i])]
+  .map(([c, i]) => `<button class="chip" data-c="${i}" aria-pressed="${i === -1}"><span class="n">${i < 0 ? "00" : pad(i + 1, 2)}</span>${c}</button>`).join("");
+
+function draw() {
+  const given = Object.keys(mine).length;
+  $("ctrMine").textContent = "我 " + pad(given, 2);
+  $("totLit").textContent = pad(Object.values(tally).reduce((a, b) => a + b, 0), 3);
+  const top = Math.max(1, ...Q.map(q => tally[q.id] || 0));
+  $("strip").innerHTML = Q.map(q => { const n = tally[q.id] || 0; return `<i class="${n >= top && n ? "hot" : n ? "on" : ""}">${n ? 1 : 0}</i>`; }).join("");
+  const rank = {}; [...Q].sort((a, b) => (tally[b.id] || 0) - (tally[a.id] || 0) || a.ci - b.ci).forEach((q, i) => rank[q.id] = i + 1);
+  let list = Q.filter(q => filt === -1 || q.ci === filt);
+  list = [...list].sort((a, b) => (sortBy === "cat" ? a.ci - b.ci : 0) || rank[a.id] - rank[b.id]);
+  let html = "", last = -9;
+  for (const q of list) {
+    if (sortBy === "cat" && q.ci !== last) { html += `<h2><span class="m">${pad(q.ci + 1, 2)}</span>${q.cat}</h2>`; last = q.ci; }
+    const n = tally[q.id] || 0, m = mine[q.id] || 0;
+    html += `<div class="q${m ? " picked" : ""}${n ? " lit" : ""}">
+      <div class="head"><span class="rk m">#${pad(rank[q.id], 2)}</span><span class="cat">${q.cat}</span><span class="score w" title="全班燈數">${pad(n, 2)}</span></div>
+      <p class="txt">${q.t}</p>
+      <div class="foot"><span class="lab2 m">我的燈 ${m}/5</span>
+        <div class="my" role="group" aria-label="幫這題點燈，最多 5 盞">${Array.from({ length: MAX }, (_, i) =>
+          `<button class="b${i < m ? " on" : ""}" data-id="${q.id}" data-n="${i + 1}" aria-label="點 ${i + 1} 盞燈" aria-pressed="${i < m}" ${ready ? "" : "disabled"}></button>`).join("")}</div>
+      </div>
+    </div>`;
+  }
+  $("list").innerHTML = html;
+}
+
+$("list").addEventListener("click", async e => {
+  const b = e.target.closest(".b"); if (!b || !ready || saving) return;
+  const id = b.dataset.id, n = +b.dataset.n, cur = mine[id] || 0, val = cur === n ? 0 : n;
+  const next = { ...mine }; if (val) next[id] = val; else delete next[id];
+  saving = true; const prev = mine; mine = next; draw();
+  try { await db.set(id, val); draw(); $("status").textContent = val ? `這題你點了 ${val} 盞燈。` : "這題的燈已收回。"; }
+  catch (err) { mine = prev; draw(); $("status").textContent = "沒有存到，請檢查網路後再點一次。"; }
+  saving = false;
+});
+$("cats").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  filt = +b.dataset.c;
+  for (const c of $("cats").children) c.setAttribute("aria-pressed", c === b);
+  draw();
+});
+for (const [id, v] of [["byVotes", "votes"], ["byCat", "cat"]]) $(id).addEventListener("click", () => {
+  sortBy = v; $("byVotes").setAttribute("aria-pressed", v === "votes"); $("byCat").setAttribute("aria-pressed", v === "cat"); draw();
+});
+
+draw();
+
+(async () => {
+  const SB_URL = "https://eufglytofxdxevuxdwzr.supabase.co";
+  const SB_KEY = "sb_publishable_BKcR8uXZJ6mXjtNeegB7gw_1s_IFvpF";
+  const timer = setTimeout(() => { if (!ready) $("status").textContent = "還在連線…如果一直沒有反應，請重新整理頁面。"; }, 10000);
+  try {
+    if (!window.supabase) throw new Error("no sdk");
+    const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
+    try { uid = localStorage.getItem("ql_voter"); if (!uid) { uid = crypto.randomUUID(); localStorage.setItem("ql_voter", uid); } }
+    catch (e) { uid = crypto.randomUUID(); }
+    const load = async () => {
+      const [t, m] = await Promise.all([sb.from("tally").select("qid,total"), sb.rpc("my_lamps", { p_voter: uid })]);
+      if (t.error || m.error) throw t.error || m.error;
+      tally = Object.fromEntries(t.data.filter(r => IDS.has(r.qid) && r.total > 0).map(r => [r.qid, r.total]));
+      if (!saving) mine = clean(Object.fromEntries(m.data.map(r => [r.qid, r.n])));
+    };
+    await load();
+    clearTimeout(timer);
+    ready = true; $("status").textContent = "點題目下方的燈就能點燈，全班的燈數會即時更新。"; draw();
+    db = { set: async (qid, n) => {
+      const { data, error } = await sb.rpc("set_lamp", { p_voter: uid, p_qid: qid, p_n: n });
+      if (error) throw error;
+      tally[qid] = data; if (!data) delete tally[qid];
+    } };
+    sb.channel("tally").on("postgres_changes", { event: "*", schema: "public", table: "tally" }, ev => {
+      const r = ev.new; if (!r || !IDS.has(r.qid)) return;
+      if (r.total > 0) tally[r.qid] = r.total; else delete tally[r.qid];
+      draw();
+    }).subscribe();
+    setInterval(() => { if (!saving && document.visibilityState === "visible") load().then(draw).catch(() => {}); }, 30000);
+  } catch (err) { clearTimeout(timer); $("status").textContent = "目前連不上投票伺服器，只能瀏覽題目。請稍後重新整理。"; }
+})();
+}
+</script>
+</body>
+</html>

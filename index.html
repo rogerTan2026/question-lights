@@ -76,7 +76,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 </style>
 <nav class="bar"><div class="wrap">
   <div id="cats"></div>
-  <div class="srt"><button class="chip" id="byVotes" aria-pressed="true">燈數 ↓</button><button class="chip" id="byCat" aria-pressed="false">分類</button></div>
+  <div class="srt"><button class="chip" id="byCat" aria-pressed="true">題目順序</button><button class="chip" id="byVotes" aria-pressed="false">燈數 ↓</button></div>
 </div></nav>
 
 <style>
@@ -215,7 +215,7 @@ const $ = id => document.getElementById(id);
 const pad = (n, w) => String(n).padStart(w, "0");
 const clean = o => { const r = {}; for (const [k, v] of Object.entries(o || {})) { const n = Math.min(MAX, Math.max(0, Math.round(+v) || 0)); if (IDS.has(k) && n) r[k] = n; } return r; };
 let tally = {}, mine = {}, uid = null, db = null, ready = false, saving = false;
-let sortBy = "votes", filt = -1;
+let sortBy = "cat", filt = -1;
 
 $("cats").innerHTML = [["全部", -1], ...CATS.map(([c], i) => [c, i])]
   .map(([c, i]) => `<button class="chip" data-c="${i}" aria-pressed="${i === -1}"><span class="n">${i < 0 ? "00" : pad(i + 1, 2)}</span>${c}</button>`).join("");
@@ -228,13 +228,13 @@ function draw() {
   $("strip").innerHTML = Q.map(q => { const n = tally[q.id] || 0; return `<i class="${n >= top && n ? "hot" : n ? "on" : ""}">${n ? 1 : 0}</i>`; }).join("");
   const rank = {}; [...Q].sort((a, b) => (tally[b.id] || 0) - (tally[a.id] || 0) || a.ci - b.ci).forEach((q, i) => rank[q.id] = i + 1);
   let list = Q.filter(q => filt === -1 || q.ci === filt);
-  list = [...list].sort((a, b) => (sortBy === "cat" ? a.ci - b.ci : 0) || rank[a.id] - rank[b.id]);
+  if (sortBy === "votes") list = [...list].sort((a, b) => rank[a.id] - rank[b.id]);
   let html = "", last = -9;
   for (const q of list) {
     if (sortBy === "cat" && q.ci !== last) { html += `<h2><span class="m">${pad(q.ci + 1, 2)}</span>${q.cat}</h2>`; last = q.ci; }
     const n = tally[q.id] || 0, m = mine[q.id] || 0;
     html += `<div class="q${m ? " picked" : ""}${n ? " lit" : ""}">
-      <div class="head"><span class="rk m">#${pad(rank[q.id], 2)}</span><span class="cat">${q.cat}</span><span class="score w" title="全班燈數">${pad(n, 2)}</span></div>
+      <div class="head"><span class="rk m">${sortBy === "votes" ? "#" + pad(rank[q.id], 2) : "Q" + pad(Q.indexOf(q) + 1, 2)}</span><span class="cat">${q.cat}</span><span class="score w" title="全班燈數">${pad(n, 2)}</span></div>
       <p class="txt">${q.t}</p>
       <div class="foot"><span class="lab2 m">我的燈 ${m}/5</span>
         <div class="my" role="group" aria-label="幫這題點燈，最多 5 盞">${Array.from({ length: MAX }, (_, i) =>

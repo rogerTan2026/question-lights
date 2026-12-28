@@ -49,8 +49,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 .lede{margin:0 auto;padding-top:10px;padding-bottom:20px;font-size:clamp(28px,5.2vw,52px);line-height:1.15}
 .lede .g1{color:#fff}.lede .g2{color:#9a9a9a}.lede .g3{color:#5a5a5a}
 .ck{display:inline-block}
-.box{display:inline-block;margin-inline:.15em .05em;padding:0 .14em;font:inherit;line-height:1.08;vertical-align:baseline}
-.box.f{background:#fff;color:#000}.box.o{box-shadow:inset 0 0 0 .06em #fff;color:#fff}
+.box{display:inline-block;margin-inline:.18em .06em;padding:.06em .3em .08em;font:inherit;line-height:1.1;vertical-align:baseline}
+.box.f{background:#fff;color:#000}.box.o{box-shadow:inset 0 0 0 .07em #fff;color:#fff}
 .status{margin:0 auto;padding-bottom:28px;font-size:13px;color:var(--dim)}
 </style>
 <section class="hero">
@@ -72,11 +72,16 @@ button{font:inherit;cursor:pointer;color:inherit}
 .chip[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
 .chip[aria-pressed=true] .n{background:#000;color:#fff}
 .srt{display:flex;flex:none;margin-inline-start:auto}
+.rd{flex:none}.rd[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+body.read .hero,body.read .lede,body.read .status,body.read .foot,body.read .score,body.read #ctrMine{display:none}
+body.read .q{padding:22px 22px 24px;gap:10px}body.read .txt{font-size:19px;line-height:1.7}body.read .q.picked{box-shadow:none}
+body.read main{padding-top:28px}
 .srt .chip{font-family:"JetBrains Mono",monospace}
 </style>
 <nav class="bar"><div class="wrap">
   <div id="cats"></div>
   <div class="srt"><button class="chip" id="byCat" aria-pressed="true">題目順序</button><button class="chip" id="byVotes" aria-pressed="false">燈數 ↓</button></div>
+  <button class="chip rd" id="readMode" aria-pressed="false">純看題目</button>
 </div></nav>
 
 <style>
@@ -260,6 +265,10 @@ $("cats").addEventListener("click", e => {
   for (const c of $("cats").children) c.setAttribute("aria-pressed", c === b);
   draw();
 });
+const setRead = on => { document.body.classList.toggle("read", on); $("readMode").setAttribute("aria-pressed", on); $("readMode").textContent = on ? "回到點燈" : "純看題目"; };
+$("readMode").addEventListener("click", () => { const on = !document.body.classList.contains("read"); setRead(on); try { history.replaceState(null, "", on ? "#read" : location.pathname + location.search); } catch (e) {} window.scrollTo(0, 0); });
+if (location.hash === "#read") setRead(true);
+addEventListener("hashchange", () => setRead(location.hash === "#read"));
 for (const [id, v] of [["byVotes", "votes"], ["byCat", "cat"]]) $(id).addEventListener("click", () => {
   sortBy = v; $("byVotes").setAttribute("aria-pressed", v === "votes"); $("byCat").setAttribute("aria-pressed", v === "cat"); draw();
 });
@@ -290,6 +299,7 @@ draw();
       tally[qid] = data; if (!data) delete tally[qid];
     } };
     sb.channel("tally").on("postgres_changes", { event: "*", schema: "public", table: "tally" }, ev => {
+      if (ev.eventType === "DELETE") { load().then(draw).catch(() => {}); return; }
       const r = ev.new; if (!r || !IDS.has(r.qid)) return;
       if (r.total > 0) tally[r.qid] = r.total; else delete tally[r.qid];
       draw();

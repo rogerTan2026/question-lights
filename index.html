@@ -76,6 +76,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 body.read .hero,body.read .lede,body.read .status,body.read .foot,body.read .score,body.read #ctrMine{display:none}
 body.read .q{padding:22px 22px 24px;gap:10px}body.read .txt{font-size:19px;line-height:1.7}body.read .q.picked{box-shadow:none}
 body.read main{padding-top:28px}
+body.read.byv .score{display:block}
+.note{display:none;grid-column:1/-1;padding:14px 18px;font-size:13px;color:var(--dim);border-inline-end:1px solid var(--line);border-bottom:1px solid var(--line)}
+body.byv .note.empty{display:block}
 .srt .chip{font-family:"JetBrains Mono",monospace}
 </style>
 <nav class="bar"><div class="wrap">
@@ -247,7 +250,8 @@ function draw() {
       </div>
     </div>`;
   }
-  $("list").innerHTML = html;
+  const none = !Object.keys(tally).length;
+  $("list").innerHTML = `<p class="note m${none ? " empty" : ""}">目前全班還沒有人點燈，排序和題目順序相同。</p>` + html;
 }
 
 $("list").addEventListener("click", async e => {
@@ -270,7 +274,7 @@ $("readMode").addEventListener("click", () => { const on = !document.body.classL
 if (location.hash === "#read") setRead(true);
 addEventListener("hashchange", () => setRead(location.hash === "#read"));
 for (const [id, v] of [["byVotes", "votes"], ["byCat", "cat"]]) $(id).addEventListener("click", () => {
-  sortBy = v; $("byVotes").setAttribute("aria-pressed", v === "votes"); $("byCat").setAttribute("aria-pressed", v === "cat"); draw();
+  sortBy = v; document.body.classList.toggle("byv", v === "votes"); $("byVotes").setAttribute("aria-pressed", v === "votes"); $("byCat").setAttribute("aria-pressed", v === "cat"); draw();
 });
 
 draw();
